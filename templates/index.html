@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agri Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- New styles for background -->
+    <style>
+        /* This applies the blurred, darkened background image */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: url('https://b1721680.smushcdn.com/1721680/wp-content/uploads/2021/09/Smart-Farming-Solution-A-Sneak-Peek-into-Farming-Revolution-Primary-image-1-1200x600.jpg?lossy=0&strip=1&webp=0');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* This darkens and blurs the image so text on top is readable */
+            filter: brightness(0.7) blur(2px);
+            z-index: -1; /* Puts the background behind all content */
+        }
+    </style>
+</head>
+<body class="h-full">
+    <div class="min-h-full">
+        <!-- Header -->
+        <nav class="bg-emerald-600 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center">
+                        <span class="text-2xl font-bold text-white">Smart Agriculture (Real-Time)</span>
+                    </div>
+                    <div class="flex space-x-4">
+                        <a href="{{ url_for('home') }}" class="bg-emerald-700 text-white px-3 py-2 rounded-md text-sm font-medium" aria-current="page">Predict</a>
+                        <a href="{{ url_for('dashboard') }}" class="text-emerald-100 hover:bg-emerald-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <header class="bg-white/90 backdrop-blur-sm shadow-sm">
+            <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+                <h1 class="text-2xl font-semibold text-gray-900">Real-Time Crop & Income Prediction</h1>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <!-- Removed the green hero banner, as the background image replaces it -->
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Prediction Form -->
+                    <div class="lg:col-span-2">
+                        <!-- UPDATED: Added semi-transparency and blur for "frosted glass" effect -->
+                        <div class="bg-white/90 backdrop-blur-sm shadow overflow-hidden sm:rounded-lg">
+                            <form action="{{ url_for('home') }}" method="POST">
+                                <div class="px-4 py-5 sm:p-6">
+                                    <div class="flex items-center">
+                                        <svg class="h-6 w-6 text-emerald-600 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900">Enter City Name</h3>
+                                    </div>
+                                    <p class="mt-1 max-w-2xl text-sm text-gray-500 ml-8">e.g., "Nellore", "Ongole", "Hyderabad", "Mumbai"</p>
+                                    
+                                    <div class="mt-6 ml-8">
+                                        <div class="form-group">
+                                            <label for="city_name" class="block text-sm font-medium text-gray-700">City Name</label>
+                                            <input type="text" name="city_name" id="city_name" value="{{ city }}" placeholder="Enter any city name..." class="mt-1 focus:ring-emerald-500 focus:border-emerald-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-4 py-3 bg-gray-50/50 text-right sm:px-6">
+                                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+                                        Predict Crop & Income
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Result/Alerts Card -->
+                    <div class="lg:col-span-1">
+                        <!-- UPDATED: Added semi-transparency and blur -->
+                        <div class="bg-white/90 backdrop-blur-sm shadow overflow-hidden sm:rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900">Forecast Results</h3>
+                                
+                                {% if prediction_text %}
+                                    <div class="mt-4 space-y-4">
+                                        <!-- Prediction 1: Crop -->
+                                        <div>
+                                            <p class="text-sm text-gray-500">Recommended Crop:</p>
+                                            <!-- ENHANCED: Made color stronger and text bigger -->
+                                            <p class="text-3xl font-bold text-emerald-600">{{ prediction_text.split(': ')[1] }}</p>
+                                        </div>
+                                        
+                                        <!-- Prediction 2: Yield -->
+                                        <div>
+                                            <p class="text-sm text-gray-500">Predicted Yield:</p>
+                                            <p class="text-2xl font-semibold text-gray-900">{{ yield_text.split(': ')[1] | default('N/A') }}</p>
+                                        </div>
+
+                                        <!-- Prediction 3: Income -->
+                                        <div>
+                                            <p class="text-sm text-gray-500">Estimated Income:</p>
+                                            <p class="text-2xl font-semibold text-gray-900">{{ income_text.split(': ')[1] | default('N/A') }}</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Styled Alerts -->
+                                    <div class="mt-6">
+                                        <p class="text-sm font-medium text-gray-900">Alerts:</p>
+                                        {% if alert_category == 'danger' %}
+                                            <div class="mt-2 bg-red-100 border-l-4 border-red-500 text-red-700 p-4" role="alert">
+                                                <p class="font-bold">Error</p>
+                                                <p>{{ alert_text }}</p>
+                                            </div>
+                                        {% elif alert_category == 'warning' %}
+                                            <div class="mt-2 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="trivial-alert">
+                                                <p class="font-bold">Warning</p>
+                                                <p>{{ alert_text }}</p>
+                                            </div>
+                                        {% else %}
+                                            <div class="mt-2 bg-green-100 border-l-4 border-green-500 text-green-700 p-4" role="alert">
+                                                <p class="font-bold">All Good</p>
+                                                <p>{{ alert_text }}</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <p class="mt-4 text-gray-500">Enter a city name and click "Predict" to get a real-time forecast.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Data Display -->
+                {% if live_data %}
+                <!-- UPDATED: Added semi-transparency and blur -->
+                <div class="mt-6 bg-white/90 backdrop-blur-sm shadow overflow-hidden sm:rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Data Used for Prediction</h3>
+                        <p class="mt-1 text-sm text-gray-500">Live data from OpenWeatherMap | Smart defaults for soil & average rainfall.</p>
+                        <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-4">
+                            {% for key, value in live_data.items() %}
+                            <div class="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <div class="text-sm font-medium text-gray-500">{{ key }}</div>
+                                <div class="text-lg font-semibold text-gray-900">{{ value }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+
